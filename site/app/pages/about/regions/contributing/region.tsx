@@ -12,9 +12,8 @@ export default region("contributing", () => (
     </CardHeader>
     <CardContent className="flex flex-col gap-3">
       <Typography variant="p" className="m-0">
-        People and agents contribute through the same contract: take a task from the active
-        feature's spec, edit only the files it touches, qualify it once and commit it in the house
-        format.
+        Read the contribution guide, run the tests for the parts of Rex you change and include the
+        results in your pull request.
       </Typography>
       <ul aria-label="Contributing links" className="m-0 flex list-none flex-col p-0">
         <li>

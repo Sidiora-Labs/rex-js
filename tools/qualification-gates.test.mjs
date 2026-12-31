@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { checkVersions } from "./freshness.mjs";
 import { main as runWorkspaceTests, workspacePackages } from "./run-workspace-tests.mjs";
 import { PACKAGES as RATIO_PACKAGES } from "./test-ratio.mjs";
 
@@ -84,6 +86,61 @@ test("CI rejects skipped and cancelled prerequisites as well as failures", () =>
     reject.if,
     "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}",
   );
+});
+
+test("the changelog has one dated section of features per version", () => {
+  const text = readFileSync(join(root, "CHANGELOG.md"), "utf8");
+  const sections = text.split(/^## /m);
+  assert.match(sections.shift(), /^# Changelog\n\n\S/);
+  assert.ok(sections.length > 0);
+  const versions = new Set();
+  for (const section of sections) {
+    const heading = /^\[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}\n/.exec(section);
+    assert.ok(heading);
+    assert.ok(!versions.has(heading[1]));
+    versions.add(heading[1]);
+    assert.ok(section.slice(heading[0].length).trim());
+  }
+  assert.doesNotMatch(text, /\/commit\//);
+});
+
+test("release and freshness select the current package version", () => {
+  const changelog = readFileSync(join(root, "CHANGELOG.md"), "utf8");
+  const { version } = manifest("packages/rex");
+  const problems = checkVersions({
+    packageVersion: version,
+    rexVersion: version,
+    newAppRex: "^" + version,
+    changelog,
+  });
+  assert.deepEqual(problems, []);
+  const { steps } = workflow("release").jobs.prepare;
+  const step = steps.find((s) => s.run?.includes("awk -v version"));
+  assert.ok(step);
+  const program = /awk -v version="\$VERSION" '([^']+)' CHANGELOG\.md/.exec(step.run);
+  assert.ok(program);
+  const body = execFileSync("awk", ["-v", "version=" + version, program[1]], {
+    input: changelog,
+    encoding: "utf8",
+  });
+  const first = changelog.split(/^## /m)[1];
+  assert.ok(body.trim());
+  assert.equal(body.trim(), first.slice(first.indexOf("\n")).trim());
+});
+
+test("contributor and release guides give actionable instructions", () => {
+  const readme = readFileSync(join(root, "README.md"), "utf8");
+  assert.match(readme, /^## Governance and community$/m);
+  const development = readFileSync(join(root, "docs/development.md"), "utf8");
+  assert.match(development, /^## Tests$/m);
+  assert.match(development, /^## Before opening a pull request$/m);
+  assert.match(development, /^## Release gates$/m);
+  const releasing = readFileSync(join(root, "docs/releasing.md"), "utf8");
+  const rollback = releasing.split("## 8. Roll back")[1].split("### ")[0];
+  assert.match(rollback, /npm unpublish /);
+  assert.match(rollback, /npm dist-tag add /);
+  assert.match(rollback, /npm deprecate \S+ "Use 0\.2\.1\."/);
+  assert.match(rollback, /gh release edit \S+ --notes "Use 0\.2\.1\."/);
 });
 
 test("release publishes the uploaded smoke-tested tarball without rebuilding", () => {

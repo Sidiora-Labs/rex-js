@@ -117,7 +117,7 @@ A major enters a peer range only after a passing run is recorded here, and a fai
 
 ### The native TypeScript compiler
 
-TypeScript 7 is the native compiler. Its `typescript` package provides `tsc` and an API under `typescript/unstable/*`, but its main entry no longer exports the JavaScript compiler API that Rex imports from `typescript`, so the package typecheck fails and TypeScript 7 is outside the window.
+Rex requires the JavaScript compiler API at the main `typescript` entry. TypeScript 7 is outside the supported range. Its native compiler package provides `tsc` and an API under `typescript/unstable/*`.
 
 These features depend on the compiler API:
 

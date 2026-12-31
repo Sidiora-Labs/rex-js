@@ -1,16 +1,13 @@
 # Contributing to Rex
 
-Rex is built from a spec, one task at a time, by people and agents following the same contract. The full contract is `spec/workflow.kvx`; [docs/development.md](docs/development.md) explains the workspace, the tests, the gates and the workflow in detail.
+See [Developing Rex](docs/development.md) for the workspace layout, setup and tests. [Rex governance](GOVERNANCE.md) describes the review process.
 
-## The operating contract
+## Preparing a pull request
 
-1. **Spec first.** Work comes from the task list of the active feature's spec, `spec/rex-v02/spec.kvx` (`spec/<feature>/spec.kvx`; `active_feature` in `spec/workflow.kvx` names it). Read `[meta]`, `[decision]`, `[design]` and the acceptance criteria (`[req.*]`) before you change code. A change that has no task needs a task first.
-2. **One task at a time.** Claim a task (`cg spec claim-next --agent <name>`, or `cg spec next` and `cg spec start <id>`), and edit only the files in its `touches`. A change needed outside them is a new task, recorded in the qualification log.
-3. **Implement, then qualify once.** Write the whole task and its tests first. Then format the touched files, run one typecheck and the task's single `verify_cmd`. You get at most two repair cycles and the task's `time_limit_minutes` (45 by default).
-4. **No weakening.** Never relax an assertion, loosen a bound, widen a type, add a silent fallback, skip or delete a test, or disable a check to make something pass. No stubs, mocks or fake implementations. If the code and a check disagree, leave both and record the conflict.
-5. **Mark done honestly.** Run `cg spec done <id>` only after `verify_cmd` passes, and never with `--force`.
-6. **Commit per task** in the house format: eight lines (`rex-main`, the feature manager id `fm-<feature>` — `fm-rex-v02` for the current feature — date, branch, the SHA of `HEAD` before the commit, the quoted title with its `[spec:...]` tag, a blank line, the `Signed By` line), then a blank line and the `Co-Authored-By` trailer. See [docs/development.md](docs/development.md#commit-message-format).
-7. **Record findings, do not chase them.** An unrelated failure, a contradiction between tasks, or a fix that would need a weakened check goes into the active feature's log, `spec/rex-v02/qualification.kvx` (`spec/<feature>/qualification.kvx`), as one entry of at most six lines with the keys `task`, `file`, `symbol`, `observed`, `assumption` and `severity` (`blocker`, `suspect`, `assumption` or `note`), naming the revision, command, exit code and log path. Do not log the same finding twice.
+1. Read the relevant requirements and acceptance criteria. For a new proposal, discuss the scope with a maintainer first.
+2. Keep each change focused and include tests that exercise the real implementation.
+3. Keep assertions, types, thresholds and checks intact. Report any conflicting results in the review.
+4. Use a short commit title that describes the changed files or feature. Include the relevant test commands and results with the pull request.
 
 ## Conventions to keep
 
@@ -24,6 +21,6 @@ Do not edit `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.curso
 
 ## Before a release
 
-The release gates `tools/gate-test.sh` and `tools/gate-lint.sh` run the package tests, the typecheck, `rex check` on the demo, the demo's Playwright walks (operability, no-JS, axe, vitals, Lighthouse and screenshots), `pnpm audit --prod`, the license review (`node tools/license-review.mjs`) and `cg spec render --check`. They run once per wave on the merged revision, not per task.
+The release gates `tools/gate-test.sh` and `tools/gate-lint.sh` run the package tests, the typecheck, `rex check` on the demo, the demo's Playwright walks (operability, no-JS, axe, vitals, Lighthouse and screenshots), `pnpm audit --prod`, the license review (`node tools/license-review.mjs`) and `cg spec render --check`.
 
 `pnpm lint` runs ESLint with the rex preset (`@sidioralabs/rex/eslint`, with `jsx-a11y`) over `packages/rex/src` and `examples/demo` from the root `eslint.config.js`, and `pnpm format:check` checks the whole repository against the rex Prettier preset (`pnpm format` writes it). CI runs both in its lint job, so run them before you push.

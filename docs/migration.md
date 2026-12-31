@@ -75,7 +75,7 @@ pnpm add @tanstack/react-query @hono/node-server @vitejs/plugin-react cmdk woute
 pnpm add -D typescript @types/node @types/react @types/react-dom
 ```
 
-Rex no longer depends on `tsx` or `commander`: the CLI parses its own arguments and loads `rex.config.ts` and the app through Vite's module runner. Node 22 or later is required.
+Node 22 or later is required. The CLI handles its own arguments and loads `rex.config.ts` and the app through Vite's module runner. You can use Rex without `tsx` or `commander`.
 
 ### 2. Run the codemods
 

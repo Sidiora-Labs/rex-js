@@ -266,7 +266,7 @@ Rex is held to the framework standards list in `spec/rex-v02/spec.kvx` (the `[st
 - [docs/primitives.md](docs/primitives.md): the client entries, the field helpers, `entity`, `action`, `page`, `policy`, `flow`, stores, the audit ledger, the manifest and shell components.
 - [docs/cli.md](docs/cli.md): every `rex` command, flag and exit code.
 - [docs/architecture.md](docs/architecture.md): Vite plugin, client runtime, server, the life of an action, the package exports.
-- [docs/development.md](docs/development.md): working on Rex itself: workspace, tests, gates, the spec-driven workflow.
+- [docs/development.md](docs/development.md): the workspace, build commands, tests and pull request checks.
 - [docs/releasing.md](docs/releasing.md): the release path: version, changelog, tag, the release workflow and npm trusted publishing.
 - [docs/reference.md](docs/reference.md): index of the source types and test helpers.
 - [docs/tutorial.md](docs/tutorial.md): build the wallet demo step by step.

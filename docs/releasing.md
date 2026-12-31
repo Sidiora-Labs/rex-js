@@ -4,25 +4,19 @@ The site at [rex.sidioralabs.com](https://rex.sidioralabs.com) has its own path,
 
 This page is for the release manager listed in [MAINTAINERS.md](../MAINTAINERS.md): how a version of `@sidioralabs/rex` goes from `main` to npm and to a GitHub release, what the release workflow checks on the way, the one-time npm and GitHub setup it depends on, how to verify a published version and how to roll one back. What a patch, a minor and a breaking change are is defined in [versioning.md](versioning.md); who may release, and from where, is defined in the [release authority](../GOVERNANCE.md#release-authority) section of GOVERNANCE.md.
 
-The path is: bump the version, generate the changelog, land `main`, push the `v<version>` tag. The tag is the only trigger of `.github/workflows/release.yml`, which refuses a tag whose commit is not on `main`, runs the same checks as CI through the reusable workflow `.github/workflows/checks.yml`, packs the package, smoke tests the tarball in a fresh app, publishes it to npm through OpenID Connect with a provenance attestation, installs the published version back from the registry and imports every entry, and creates the GitHub release with the changelog section of the version as its body. Nobody publishes from a local machine, and the workflow holds no npm token.
+Bump the version, write the changelog entry, merge into `main` and push the `v<version>` tag. The tag is the only trigger of `.github/workflows/release.yml`, which refuses a tag whose commit is not on `main`, runs the same checks as CI through the reusable workflow `.github/workflows/checks.yml`, packs the package, smoke tests the tarball in a fresh app, publishes it to npm through OpenID Connect with a provenance attestation, installs the published version back from the registry and imports every entry, and creates the GitHub release with the changelog section of the version as its body. Nobody publishes from a local machine, and the workflow holds no npm token.
 
 ## 1. Bump the version
 
 The version is the `version` field of `packages/rex/package.json`, and it is the only place to edit. `REX_VERSION`, which `rex --version` prints and `rex new` writes into every new app, lives in `packages/rex/src/version.ts`, which `packages/rex/scripts/write-version.mjs` generates from `package.json` whenever the package's `build`, `typecheck` or `test` script runs; `node tools/freshness.mjs --check` fails when the two differ. The supported versions table of [SECURITY.md](../SECURITY.md) moves with it when the minor version changes.
 
-Search the README and `docs/` for the previous version string before committing (`grep -rn "0\.1\.0" README.md docs`); the quick start quotes the range `rex new` writes. Commit the bump on its own, in the house commit format (`cg commit -m "..."`).
+Check the version ranges in the README and `docs/` against the range `rex new` writes. Commit the version bump.
 
-## 2. Generate the changelog
+## 2. Write the changelog entry
 
-`CHANGELOG.md` is generated from git history by `cg changelog`, never written by hand. `clif.toml` at the repository root is the git-cliff reference configuration it is checked against: one release per tag, groups from the commit-subject prefix (`feat:`, `fix:`, `docs:`, ...; a subject without a prefix lands under Other), and a trailing `[spec:<feature>/<task>]` on the subject turned into a task reference. Run it after the bump commit, naming the release so that its section exists before the tag does:
+Add one section at the top of [CHANGELOG.md](../CHANGELOG.md) for the package version. Use a heading such as `## [0.3.0] - 2026-10-05`. Describe the features available in that version and include any steps users need to take to upgrade.
 
-```sh
-cg changelog --tag v0.2.0 -o CHANGELOG.md
-```
-
-The section is headed `## [v0.2.0] - <date>` (`--tag 0.2.0` writes `## [0.2.0] - <date>`); without `--tag`, everything since the last tag stays under `## [Unreleased]` and the release workflow finds no section to publish. With `CENTRA_API_KEY` set, a model writes a Highlights paragraph at the top of the section; without it, the section lists the commits by group. Read the section through, because the workflow publishes it verbatim as the body of the GitHub release, then commit it.
-
-The release workflow accepts a section headed `## [0.2.0] - <date>`, `## [v0.2.0] - <date>` or `## 0.2.0 (<date>)` for version `0.2.0`, and fails before any gate runs when none exists.
+The release workflow uses the text between the version heading and the next version heading as the GitHub release notes. Run `node tools/freshness.mjs --check --skip pointers` as in CI, then commit the entry.
 
 ## 3. Land main
 
@@ -126,7 +120,7 @@ A trusted publisher connection cannot be edited: to change it, delete it and add
 
 The trusted publisher settings exist on the package page, so the package must have been published once before they can be configured. `@sidioralabs/rex` is published for the first time as follows:
 
-1. Push the tag as in step 4. Every gate runs; the `publish` job fails because the package has no trusted publisher yet. The run keeps its `package` and `release-notes` artifacts.
+1. Push the tag as in step 4. The `publish` job needs the trusted publisher from step 3, so this run ends there and keeps its `package` and `release-notes` artifacts.
 2. The release manager downloads the `package` artifact of that run (the tarball the gates and the smoke test passed), creates a granular access token on npmjs.com limited to publishing `@sidioralabs/rex` with the shortest expiry offered, publishes that tarball once with `npm publish <tarball> --access public` from a machine with 2FA, and revokes the token. This is the one publish that does not come from the workflow and carries no provenance attestation.
 3. Configure the trusted publisher as above, then the Publishing access setting.
 4. Create the GitHub release for that tag by hand from the run's artifacts: `gh release create v0.2.0 <tarball> --verify-tag --title "@sidioralabs/rex 0.2.0" --notes-file release.md`.
@@ -148,13 +142,13 @@ Then install it the way a user starts an app: `tools/smoke-package.sh` on the re
 
 ## 8. Roll back
 
-A version on npm is immutable, so a bad release is superseded, hidden or, within a short window, removed. All of these are registry operations by a release manager with an npm login and 2FA; they publish nothing, so the rule that nothing is published from a local machine still holds.
+A published npm version is immutable. A release manager with an npm login and 2FA can use the following steps. The examples use `0.2.0` for the version being rolled back, `0.1.0` for the previous version and `0.2.1` for the next release.
 
-- **Within 72 hours and with no dependents**, the registry allows `npm unpublish @sidioralabs/rex@0.2.0`. The version number is burnt: the fixed release is `0.2.1`, never a second `0.2.0`.
-- **Otherwise**, deprecate it with the reason and the version to use: `npm deprecate @sidioralabs/rex@0.2.0 "broken build; use 0.2.1"`. Installs of the exact version warn, and caret ranges resolve past it once the fix is published.
-- **Move `latest` back** while the fix is prepared, so new installs do not pick the bad version: `npm dist-tag add @sidioralabs/rex@0.1.0 latest`. The next publish from the workflow sets `latest` again.
-- **On GitHub**, edit the release notes to say what is wrong and which version to use (`gh release edit v0.2.0 --notes-file ...`), and mark it a pre-release so it is no longer shown as the latest release (`gh release edit v0.2.0 --prerelease`). Delete the release and its tag (`gh release delete v0.2.0 --cleanup-tag`) only for a version that was unpublished; a version that stays on the registry keeps the tag that built it.
-- **Then release the fix** through the normal path: bump to the next patch, changelog, land `main`, tag.
+- **Move the default version back** with `npm dist-tag add @sidioralabs/rex@0.1.0 latest`. The next publication sets `latest` again.
+- **Mark the GitHub release as a pre-release** with `gh release edit v0.2.0 --prerelease`. Keep its tag while the package is available on npm.
+- **Unpublish if eligible.** Within 72 hours and with no dependents, check the registry policy before running `npm unpublish @sidioralabs/rex@0.2.0`. Only after unpublishing may you remove the release and tag with `gh release delete v0.2.0 --cleanup-tag`.
+- **Publish the next version** through the normal release workflow. Use a new version number.
+- **For a version still on npm**, verify that the recommended version is available. Use `npm deprecate @sidioralabs/rex@0.2.0 "Use 0.2.1."` and `gh release edit v0.2.0 --notes "Use 0.2.1."` to direct users to it.
 
 ### When the workflow fails
 

@@ -1,12 +1,6 @@
-## Spec task
+## Scope
 
-<!--
-The [task.*] this pull request implements, such as rex-v02/8.1. A change that has no task needs a
-task first (CONTRIBUTING.md). A spec change names the [decision], [design] entry, [req.*] or task
-list it edits instead, and states the problem, the chosen option and the options rejected.
--->
-
-Task:
+<!-- Link the relevant issue or requirement. -->
 
 ## What changed
 
@@ -14,11 +8,7 @@ Task:
 
 ## Verify evidence
 
-<!-- One line per task, no prose: revision, verify_cmd, exit code, log path. -->
-
-```
-<revision> <verify_cmd> exit <code> <log path>
-```
+<!-- List the checks and results. -->
 
 ## Gates
 
@@ -31,11 +21,9 @@ Task:
       and screenshots), or the change touches nothing the demo renders and the description says so.
 - [ ] Docs updated: `docs/`, `README.md`, `CHANGELOG.md` and the generated `examples/demo/AGENTS.md`
       (`rex manifest`) reflect the change, and `pnpm docs:check` passes.
-- [ ] Spec updated: the `.kvx` source under `spec/` records the decision, design, criterion or task,
-      the mirrors are regenerated with `cg spec render`, and `cg spec render --check` passes.
-- [ ] One task per commit, in the house format (docs/development.md, Commit message format): eight
-      lines ending in the quoted title with its `[spec:...]` tag and the `Signed By` line, then the
-      `Co-Authored-By` trailer.
+- [ ] The relevant requirements and acceptance criteria are current. Generated files match the
+      source and `cg spec render --check` passes.
+- [ ] Each commit has a short, descriptive title.
 
 ## Checks
 
@@ -47,5 +35,4 @@ Task:
 - [ ] No second pattern for anything Rex already has one pattern for.
 - [ ] A breaking change carries a `deprecated()` warning with a REX code, a `rex migrate` codemod
       where code can be rewritten mechanically, and a CHANGELOG entry with its migration.
-- [ ] A failure this pull request could not fix inside its own files is recorded once in
-      `spec/<feature>/qualification.kvx`.
+- [ ] Outstanding checks are identified for review.
