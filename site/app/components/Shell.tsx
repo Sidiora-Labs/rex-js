@@ -85,10 +85,15 @@ function NavIcon({ id }: { readonly id: string }) {
   return <Icon aria-hidden="true" className="size-4 shrink-0" />;
 }
 
-export function Button({ type = "button", className, ...props }: ShellButtonProps) {
+export function Button({ href, type = "button", className, ...props }: ShellButtonProps) {
   return (
     <DesignxButton
-      type={type}
+      {...(href === undefined
+        ? { type }
+        : {
+            role: "link",
+            render: <a href={href}>{props.children}</a>,
+          })}
       variant="outline"
       className={className === undefined ? NAV_TARGET : `${NAV_TARGET} ${className}`}
       {...props}
@@ -206,7 +211,10 @@ export function Nav({ links, form }: ShellNavProps) {
   }
   return (
     <nav aria-label="Pages" data-rex-nav-form={form}>
-      <Toolbar aria-label="Page links" className="flex w-full justify-between gap-0.5">
+      <Toolbar
+        aria-label="Page links"
+        className="flex w-full flex-wrap gap-0.5 rounded-2xl min-[480px]:rounded-full"
+      >
         {items.map((link) => (
           <ToolbarLink
             key={link.id}
@@ -214,7 +222,7 @@ export function Nav({ links, form }: ShellNavProps) {
             data-rex-nav={link.address}
             aria-current={link.current ? "page" : undefined}
             onClick={link.onClick}
-            className="flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[10px] leading-none aria-[current=page]:text-primary"
+            className="flex min-h-11 min-w-11 flex-[1_0_23%] flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-none whitespace-nowrap min-[480px]:flex-auto aria-[current=page]:text-primary"
           >
             <NavIcon id={link.id} />
             <span>{link.label}</span>
@@ -225,18 +233,19 @@ export function Nav({ links, form }: ShellNavProps) {
   );
 }
 
-function PaletteTrigger({ label, shortcut, address, onOpen }: ShellPaletteTriggerProps) {
+function PaletteTrigger({ label, shortcut, address, onOpen, href }: ShellPaletteTriggerProps) {
   const keys = useShortcutText(shortcut);
   return (
     <DesignxButton
-      type="button"
+      {...(href === undefined
+        ? { type: "button" as const, onClick: onOpen }
+        : { role: "link", render: <a href={href} aria-label={label} /> })}
       variant="outline"
       size="sm"
       className="text-muted-foreground pointer-coarse:min-h-11"
       {...{ [PALETTE_TRIGGER_ATTRIBUTE]: address }}
       aria-keyshortcuts={ariaKeyShortcuts(shortcut)}
       aria-label={label}
-      onClick={onOpen}
     >
       <SearchIcon aria-hidden="true" />
       <span className="hidden lg:inline">{label}</span>
@@ -361,7 +370,7 @@ export function Frame({ links, navForm, palette, children }: ShellFrameProps) {
           </header>
           <div
             data-site-content=""
-            className="mx-auto flex w-full max-w-[72rem] min-w-0 flex-1 flex-col gap-6 px-4 pt-8 pb-28 min-[600px]:pb-16 md:px-6"
+            className="mx-auto flex w-full max-w-[72rem] min-w-0 flex-1 flex-col gap-6 px-4 pt-8 pb-[calc(8rem+env(safe-area-inset-bottom))] min-[480px]:pb-28 min-[600px]:pb-16 md:px-6"
           >
             {children}
           </div>

@@ -13,10 +13,18 @@ export function PaletteMenu({
   onPage,
   onClose,
 }: PaletteMenuProps) {
+  const dialog = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const keepFocus = (event: FocusEvent) => {
+      if (event.target instanceof Node && dialog.current?.contains(event.target) === false) {
+        input.current?.focus();
+      }
+    };
+    globalThis.document.addEventListener("focusin", keepFocus);
     input.current?.focus();
+    return () => globalThis.document.removeEventListener("focusin", keepFocus);
   }, []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -29,6 +37,7 @@ export function PaletteMenu({
 
   return (
     <div
+      ref={dialog}
       role="dialog"
       aria-modal="true"
       aria-label={label}

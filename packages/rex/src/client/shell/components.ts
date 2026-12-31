@@ -26,7 +26,9 @@ export const SHELL_COMPONENT_NAMES = [
 
 export type ShellComponentName = (typeof SHELL_COMPONENT_NAMES)[number];
 
-export type ShellButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
+export type ShellButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  readonly href?: string;
+};
 
 export const SHELL_SHEET_FORMS = ["dialog", "bottom-sheet"] as const;
 
@@ -75,6 +77,7 @@ export interface ShellNavProps {
 }
 
 export interface ShellPaletteTriggerProps {
+  readonly href?: string;
   readonly label: string;
   readonly shortcut: string;
   readonly address: string;
@@ -101,6 +104,7 @@ export interface ShellComponents {
 export type ShellComponentsModule = Readonly<Partial<ShellComponents>>;
 
 export function TokenButton(props: ShellButtonProps) {
+  if (props.href !== undefined) return createElement("a", { ...props, className: "rex-back-link" });
   return createElement("button", { type: "button", ...props });
 }
 
@@ -247,16 +251,16 @@ export function TokenPaletteTrigger({
   shortcut,
   address,
   onOpen,
+  href,
 }: ShellPaletteTriggerProps) {
   const keys = useShortcutText(shortcut);
   return createElement(
-    "button",
+    href === undefined ? "button" : "a",
     {
-      type: "button",
+      ...(href === undefined ? { type: "button", onClick: onOpen } : { href, "aria-label": label }),
       className: "rex-palette-trigger",
       [PALETTE_TRIGGER_ATTRIBUTE]: address,
       "aria-keyshortcuts": ariaKeyShortcuts(shortcut),
-      onClick: onOpen,
     },
     createElement(SearchIcon),
     createElement("span", { className: "rex-palette-trigger-label" }, label),

@@ -15,6 +15,7 @@ import { useConfirm, usePageInvokers } from "./confirm.tsx";
 import { isModShortcut } from "./shortcuts.ts";
 import { useAffordances, type Affordance } from "./sidecar.tsx";
 
+export const PALETTE_HASH = "#rex-palette=1";
 export const PALETTE_LABEL = "Command palette";
 export const PALETTE_SHORTCUT = "mod+k";
 export const PALETTE_INPUT: Readonly<Record<string, never>> = Object.freeze({});
@@ -132,6 +133,12 @@ export function RexPalette({ defaultOpen = false }: RexPaletteProps) {
   useEffect(() => {
     const target = globalThis.window;
     if (target === undefined) return;
+    if (target.location.hash === PALETTE_HASH) {
+      const url = new URL(target.location.href);
+      url.hash = "";
+      target.history.replaceState(target.history.state, "", url);
+      setOpen(true);
+    }
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.defaultPrevented || !isModShortcut(event, "k")) return;
       event.preventDefault();

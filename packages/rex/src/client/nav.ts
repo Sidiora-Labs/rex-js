@@ -7,6 +7,7 @@ import {
   type StandardInferOutput,
   type StandardSchemaV1,
 } from "../core/standard.ts";
+import type { Manifest } from "../manifest/types.ts";
 import { useManifest, useRegistry } from "./context.ts";
 import {
   DRAFT_QUERY_KEY,
@@ -52,6 +53,17 @@ function describeIssues(page: string, issues: readonly ParamIssue[]): string {
     .join("; ")}`;
 }
 
+export function backParams(
+  manifest: Manifest,
+  target: AnyPage,
+  params: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  const schema = manifestParamsSchema(manifest, target);
+  return Object.fromEntries(
+    Object.entries(params).filter(([key]) => paramKeyAccepted(schema, key)),
+  );
+}
+
 export function useNav(): Nav {
   const registry = useRegistry();
   const manifest = useManifest();
@@ -93,12 +105,7 @@ export function useNav(): Nav {
         if (target === undefined) {
           return failure(backId, `back target "${backId}" is not registered in this app`);
         }
-        const targetParams = manifestParamsSchema(manifest, target);
-        const carried: Record<string, unknown> = {};
-        for (const [key, value] of Object.entries(active.params)) {
-          if (paramKeyAccepted(targetParams, key)) carried[key] = value;
-        }
-        return go(target, carried, false);
+        return go(target, backParams(manifest, target, active.params), false);
       },
     };
   }, [active, change, hrefFor, manifest, registry]);

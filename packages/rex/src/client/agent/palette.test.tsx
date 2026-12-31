@@ -290,6 +290,19 @@ describe("RexPalette", () => {
     expect(palette()).toBeNull();
   });
 
+  it("takes the focus back when something else on the page asks for it", async () => {
+    mount("/");
+    const opener = screen.getByRole("button", { name: "Focus me" });
+    const dialog = await openPalette();
+    const input = within(dialog).getByRole("combobox");
+    act(() => opener.focus());
+    expect(document.activeElement).toBe(input);
+    await press(document.activeElement ?? window, { key: "Escape" });
+    expect(palette()).toBeNull();
+    act(() => opener.focus());
+    expect(document.activeElement).toBe(opener);
+  });
+
   it("records a validation outcome for an action whose input the palette cannot supply", async () => {
     const { store, ledger } = mount("/");
     const dialog = await openPalette();

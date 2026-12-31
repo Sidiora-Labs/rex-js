@@ -12,6 +12,7 @@ import { OutcomeSlot, type OutcomeSlotProps } from "./outcome-slot.tsx";
 export interface ShellSlotProps {
   readonly resolution: RouteResolution;
   readonly active: AnyPage | null;
+  readonly staticPage?: boolean;
   readonly modules: ReadonlyMap<string, PageModuleSet>;
   readonly navPages: readonly AnyPage[];
   readonly Outcome: ComponentType<OutcomeSlotProps>;

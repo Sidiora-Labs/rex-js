@@ -466,6 +466,7 @@
 }
 
 .rex-palette-trigger {
+  text-decoration: none;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -569,7 +570,8 @@
   text-underline-offset: 0.2em;
 }
 
-:where(body:has(.rex-frame)) :where(button) {
+:where(body:has(.rex-frame)) :where(button, .rex-back-link) {
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -588,7 +590,7 @@
   transition: background-color var(--rex-motion-duration) var(--rex-motion-easing);
 }
 
-:where(body:has(.rex-frame)) :where(button:hover:not(:disabled)) {
+:where(body:has(.rex-frame)) :where(button:hover:not(:disabled), .rex-back-link:hover) {
   background: var(--rex-color-hover);
 }
 

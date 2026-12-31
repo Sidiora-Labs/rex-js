@@ -1,14 +1,16 @@
-import { useMemo, type ComponentType } from "react";
+import { useMemo, useSyncExternalStore, type ComponentType } from "react";
 import { RexError } from "../core/errors.ts";
 import type { AnyPage } from "../core/page.ts";
+import { evaluate } from "../core/policy.ts";
 import { validateStandardSync } from "../core/standard.ts";
 import { OutcomeRegion } from "./agent/outcome.tsx";
 import { PageInvokers } from "./agent/confirm.tsx";
-import { PALETTE_LABEL, PALETTE_SHORTCUT, RexPalette } from "./agent/palette.tsx";
+import { PALETTE_HASH, PALETTE_LABEL, PALETTE_SHORTCUT, RexPalette } from "./agent/palette.tsx";
 import { RexShortcuts } from "./agent/shortcuts.ts";
 import { RexSidecar } from "./agent/sidecar.tsx";
 import { RexUrlInvoke } from "./agent/url-invoke.ts";
-import { useManifest, useRegistry } from "./context.ts";
+import { useActor, useManifest, useRegistry } from "./context.ts";
+import { useNav } from "./nav.ts";
 import type { PageModuleSet } from "./page.tsx";
 import { RexProviders } from "./providers.ts";
 import { RexRoutes, type RouteResolution } from "./router.tsx";
@@ -57,13 +59,40 @@ export function paletteTrigger(): ShellPaletteTriggerProps {
   };
 }
 
+const noSubscription = () => () => {};
+
 function ShellFrame({ resolution, modules, navPages, Outcome, slots }: FrameProps) {
   const active = resolution.kind === "page" ? resolution.page : null;
   const manifest = useManifest();
   const links = useNavLinks(active, navPages);
   const { screen } = useScreen();
   const Frame = useShellComponent("Frame");
-  const palette = useMemo(() => (Outcome === AgentOutcome ? paletteTrigger() : null), [Outcome]);
+  const actor = useActor();
+  const nav = useNav();
+  // Links stand in for the buttons only in a document that ships without scripts.
+  const scriptless = useSyncExternalStore(
+    noSubscription,
+    () => false,
+    () => true,
+  );
+  const staticPage =
+    scriptless && manifest.pages.find((entry) => entry.id === active?.id)?.render === "static";
+  const palette = useMemo(() => {
+    if (Outcome !== AgentOutcome) return null;
+    const trigger = paletteTrigger();
+    if (!staticPage) return trigger;
+
+    // Prefer the app root, then another accessible page with no required parameters.
+    const candidates = manifest.pages.filter((entry) => entry.render !== "static");
+    candidates.sort((a, b) => Number(b.route === "/") - Number(a.route === "/"));
+    for (const entry of candidates) {
+      const target = modules.get(entry.id)?.page;
+      if (target === undefined || !evaluate(target.policy, actor).allowed) continue;
+      const link = nav.href(target);
+      if (link.ok) return { ...trigger, href: link.href + PALETTE_HASH };
+    }
+    return trigger;
+  }, [Outcome, actor, manifest, modules, nav, staticPage]);
   return (
     <div data-rex-shell="">
       <Frame
@@ -77,6 +106,7 @@ function ShellFrame({ resolution, modules, navPages, Outcome, slots }: FrameProp
             key={id}
             resolution={resolution}
             active={active}
+            staticPage={staticPage}
             modules={modules}
             navPages={navPages}
             Outcome={Outcome}

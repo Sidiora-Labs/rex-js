@@ -89,7 +89,7 @@ export default defineConfig({
     },
     {
       name: "webkit",
-      testMatch: ["**/site.spec.ts"],
+      testMatch: ["**/site.spec.ts", "**/search-bar.spec.ts"],
       use: {
         ...devices["Desktop Safari"],
         viewport: { width: 1440, height: 900 },

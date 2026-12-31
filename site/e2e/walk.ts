@@ -647,10 +647,16 @@ export async function checkZeroJs(page: Page): Promise<string> {
     preloads: document.querySelectorAll('link[rel="modulepreload"]').length,
     data: document.querySelectorAll('script[type="application/rex+data"]').length,
     hydration: document.querySelectorAll("[data-rex-ssr]").length,
+    shortcuts: document.querySelectorAll("head > script[data-site-palette]:not([src]):not([type])")
+      .length,
     scripts: [...document.querySelectorAll("script")]
+      .filter(
+        (element) => !element.matches("head > script[data-site-palette]:not([src]):not([type])"),
+      )
       .map((element) => element.getAttribute("type") ?? "text/javascript")
       .filter((type) => type !== "application/rex+json"),
   }));
+  if (found.shortcuts !== 1) fail(`found ${found.shortcuts} inline site shortcuts`);
   if (found.modules > 0) fail(`found ${found.modules} module scripts`);
   if (found.preloads > 0) fail(`found ${found.preloads} module preloads`);
   if (found.data > 0) fail("found the dehydrated loader data script");

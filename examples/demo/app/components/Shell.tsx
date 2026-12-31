@@ -81,10 +81,15 @@ function shortAddress(address: string): string {
   return address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
 }
 
-export function Button({ type = "button", ...props }: ShellButtonProps) {
+export function Button({ href, type = "button", ...props }: ShellButtonProps) {
   return (
     <DesignxButton
-      type={type}
+      {...(href === undefined
+        ? { type }
+        : {
+            role: "link",
+            render: <a href={href}>{props.children}</a>,
+          })}
       variant={type === "submit" ? "default" : "outline"}
       size="sm"
       {...props}
@@ -188,17 +193,18 @@ function NavItem({ link }: { readonly link: ShellNavLink }) {
   );
 }
 
-function PaletteTrigger({ label, shortcut, address, onOpen }: ShellPaletteTriggerProps) {
+function PaletteTrigger({ label, shortcut, address, onOpen, href }: ShellPaletteTriggerProps) {
   const keys = useShortcutText(shortcut);
   return (
     <DesignxButton
-      type="button"
+      {...(href === undefined
+        ? { type: "button" as const, onClick: onOpen }
+        : { role: "link", render: <a href={href} aria-label={label} /> })}
       variant="outline"
       size="sm"
       className="text-muted-foreground in-data-[rex-screen=phone]:size-11 in-data-[rex-screen=phone]:px-0"
       {...{ [PALETTE_TRIGGER_ATTRIBUTE]: address }}
       aria-keyshortcuts={ariaKeyShortcuts(shortcut)}
-      onClick={onOpen}
     >
       <SearchIcon aria-hidden="true" />
       <span className="in-data-[rex-screen=phone]:sr-only">{label}</span>

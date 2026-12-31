@@ -43,7 +43,12 @@ export default function EntryCard({ slug, title, entry, summary, href, kinds }: 
       <section aria-labelledby={headingId} className="flex flex-col gap-4">
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-3">
-            <Typography variant="h4" as="h3" id={headingId} className="m-0 min-w-0 break-words">
+            <Typography
+              variant="h4"
+              as="h3"
+              id={headingId}
+              className="m-0 min-w-0 [overflow-wrap:anywhere]"
+            >
               <a
                 href={href}
                 data-site-api-link={slug}
