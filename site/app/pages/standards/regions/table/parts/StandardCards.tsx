@@ -2,7 +2,6 @@ import type { ActionOutput } from "@sidioralabs/rex";
 import type { readStandards } from "../../../../../actions/standards/read-standards.ts";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../../../components/ui/card.tsx";
 import StatusBadge from "./StatusBadge.tsx";
-import TaskList from "./TaskList.tsx";
 
 export interface StandardCardsProps {
   readonly items: ActionOutput<typeof readStandards>["items"];
@@ -26,7 +25,6 @@ export default function StandardCards({ items }: StandardCardsProps) {
             </CardHeader>
             <CardContent className="flex flex-col gap-3 px-4">
               <p className="m-0 text-sm">{item.requirement}</p>
-              <TaskList tasks={item.tasks} recorded={item.recorded} />
             </CardContent>
           </Card>
         </li>

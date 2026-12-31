@@ -108,9 +108,9 @@ describe("changelog reader", () => {
       { kind: "strong", text: "now" },
       { kind: "text", text: "." },
     ]);
-    expect(parseInline("a `[spec:x/1]` tag")).toEqual([
+    expect(parseInline("a `[example:1]` tag")).toEqual([
       { kind: "text", text: "a " },
-      { kind: "code", text: "[spec:x/1]" },
+      { kind: "code", text: "[example:1]" },
       { kind: "text", text: " tag" },
     ]);
   });

@@ -11,11 +11,8 @@ export const readStandards = action("read-standards", {
     items: z.array(
       z.object({
         id: z.string(),
-        area: z.string(),
         requirement: z.string(),
         status: z.enum(["met", "partial"]),
-        recorded: z.string(),
-        tasks: z.array(z.object({ id: z.string(), status: z.string() })),
       }),
     ),
   }),

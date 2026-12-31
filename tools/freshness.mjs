@@ -28,7 +28,7 @@ export const NODE_FLOOR_DOCS = [
   { file: "docs/development.md", required: true },
   { file: "CONTRIBUTING.md", required: false },
 ];
-export const CHECKS = ["exports", "cli", "node", "versions", "errors", "api", "pointers", "links"];
+export const CHECKS = ["exports", "cli", "node", "versions", "errors", "api", "standards", "links"];
 const GLOBAL_FLAGS = ["--help", "-h"];
 const HELP_JSON_FLAG = "--json";
 const COMMAND_WORD = /^[a-z][a-z0-9-]*$/;
@@ -392,6 +392,47 @@ export async function loadCli() {
   return { listing, rexVersion: core.REX_VERSION, newAppRex };
 }
 
+export function checkStandards(data, readme) {
+  if (!Array.isArray(data) || !data.length) return ["Missing standards"];
+  const rows = readme
+    .split(/\r?\n## Standards\r?\n/)[1]
+    ?.split("\n## ")[0]
+    .split("\n")
+    .filter((line) => line.startsWith("|"))
+    .slice(2)
+    .map((line) =>
+      line
+        .split(/(?<!\\)\|/)
+        .slice(1, -1)
+        .map((cell) => cell.trim()),
+    );
+  if (rows?.length !== data.length) return ["README standards count differs"];
+  const ids = new Set();
+  const valid = (status) => status === "met" || status === "partial";
+  const problems = [];
+  for (const [index, item] of data.entries()) {
+    const { id, requirement, status, readmeStatus = status } = item ?? {};
+    const row = rows[index];
+    if (
+      typeof id !== "string" ||
+      !/^\w+\.s\d+$/.test(id) ||
+      ids.has(id) ||
+      typeof requirement !== "string" ||
+      !requirement.trim() ||
+      !valid(status) ||
+      !valid(readmeStatus) ||
+      row.length !== 3 ||
+      row[0] !== id ||
+      row[1] !== requirement ||
+      row[2] !== readmeStatus
+    ) {
+      problems.push(`Check standard at row ${index + 1} in the catalog and README`);
+    }
+    ids.add(id);
+  }
+  return problems;
+}
+
 function runTool(command, args) {
   const result = spawnSync(command, args, { cwd: ROOT, encoding: "utf8" });
   if (result.error !== undefined) {
@@ -438,8 +479,8 @@ export async function runChecks({ skip = [] } = {}) {
       problems = runTool(process.execPath, ["tools/docs-errors.mjs", "--check"]);
     } else if (name === "api") {
       problems = runTool(process.execPath, ["tools/docs-api.mjs", "--check"]);
-    } else if (name === "pointers") {
-      problems = runTool("cg", ["spec", "render", "--check"]);
+    } else if (name === "standards") {
+      problems = checkStandards(readJson(ROOT, "site/data/standards.json"), readText(ROOT, README));
     } else {
       problems = runTool(process.execPath, ["tools/check-links.mjs"]);
     }

@@ -22,12 +22,11 @@ export default function StandardsSummary({
         {met} of {total} standards met
       </Typography>
       <Typography variant="muted">
-        A standard is met when every task that owns it is done, and partial while an owning task is
-        still open. Read from{" "}
+        Met means Rex meets the full requirement. Partial means it meets part of it. Read the{" "}
         <a href={sourceHref} rel="noopener" className="underline underline-offset-4">
           <code>{source}</code>
         </a>{" "}
-        at build time.
+        catalog.
       </Typography>
     </div>
   );

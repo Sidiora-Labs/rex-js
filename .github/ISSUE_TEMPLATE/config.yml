@@ -14,4 +14,4 @@ contact_links:
       feature request.
   - name: How decisions are made
     url: https://github.com/Sidiora-Labs/rex-js/blob/main/GOVERNANCE.md
-    about: Who decides what, how spec changes are proposed and accepted, and who may cut a release.
+    about: Who decides what, how design changes are proposed and accepted, and who may cut a release.

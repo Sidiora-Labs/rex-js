@@ -16,7 +16,7 @@ Check the version ranges in the README and `docs/` against the range `rex new` w
 
 Add one section at the top of [CHANGELOG.md](../CHANGELOG.md) for the package version. Use a heading such as `## [0.3.0] - 2026-10-05`. Describe the features available in that version and include any steps users need to take to upgrade.
 
-The release workflow uses the text between the version heading and the next version heading as the GitHub release notes. Run `node tools/freshness.mjs --check --skip pointers` as in CI, then commit the entry.
+The release workflow uses the text between the version heading and the next version heading as the GitHub release notes. Run `node tools/freshness.mjs --check` as in CI, then commit the entry.
 
 ## 3. Land main
 
@@ -59,7 +59,7 @@ The tarball that is published and attached to the release is the one the smoke t
 | `lint`          | The demo's `eslint`, the root or per-package eslint config, the prettier check of `packages/rex/src` and `examples/demo` with the rex preset.                                                                                                                                                   |
 | `coverage`      | `vitest run --coverage` with the thresholds of `packages/rex/vitest.config.ts`; the report is uploaded.                                                                                                                                                                                         |
 | `demo`          | Builds rex, runs `rex check --runtime` on the demo and the site and the demo unit tests, installs Chromium, Firefox and WebKit, then `pnpm -C examples/demo test`: `rex check` and the operability, no-JS, axe, vitals, Lighthouse and screenshot walks, and `node tools/navigation-races.mjs`. |
-| `docs`          | `pnpm docs:check` (links and API pages) and `node tools/freshness.mjs --check --skip pointers`.                                                                                                                                                                                                 |
+| `docs`          | `pnpm docs:check` (links and API pages) and `node tools/freshness.mjs --check`.                                                                                                                                                                                                                 |
 | `supply-chain`  | `pnpm audit --prod` and `node tools/license-review.mjs`.                                                                                                                                                                                                                                        |
 | `package`       | Builds rex, `pnpm pack`, `publint@0.3.25` and `@arethetypeswrong/cli@0.18.5` on the tarball, `tools/smoke-package.sh` on it, `node tools/smoke-cli-bootstrap.mjs`, and uploads the tarball that passed as the `package` artifact.                                                               |
 | `smoke-bun`     | Installs Bun 1.4.4 and serves an app from the built package through `startBunServer`; `/rex/health` must answer `{"status":"ok"}` and `/rex/manifest` 200.                                                                                                                                      |

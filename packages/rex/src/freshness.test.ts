@@ -43,6 +43,7 @@ interface VersionsInput {
 }
 
 interface FreshnessTools {
+  checkStandards(data: unknown, readme: string): string[];
   checkExports(input: ExportsInput): string[];
   checkCliDoc(listing: CommandListing, file: string, markdown: string): string[];
   checkNodeFloor(engines: string, documents: readonly NodeFloorDocument[]): string[];
@@ -69,6 +70,15 @@ describe("tools/freshness.mjs", () => {
     },
     FRESHNESS_TIMEOUT_MS,
   );
+
+  it("checks the published standards against the README", () => {
+    const data = readJson<unknown>("site/data/standards.json");
+    const readme = read("README.md");
+    expect(tools.checkStandards(data, readme)).toEqual([]);
+    const renamed = readme.replace("performance.s1", "other.s1");
+    expect(tools.checkStandards(data, renamed)).not.toEqual([]);
+    expect(tools.checkStandards([], readme)).not.toEqual([]);
+  });
 
   it("refuses an unknown check name with exit 2", () => {
     const result = spawnSync(process.execPath, [script, "--check", "--skip", "spelling"], {

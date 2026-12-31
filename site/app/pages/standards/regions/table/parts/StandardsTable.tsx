@@ -9,7 +9,6 @@ import {
   TableRow,
 } from "../../../../../components/ui/table.tsx";
 import StatusBadge from "./StatusBadge.tsx";
-import TaskList from "./TaskList.tsx";
 
 export interface StandardsTableProps {
   readonly items: ActionOutput<typeof readStandards>["items"];
@@ -24,7 +23,6 @@ export default function StandardsTable({ items }: StandardsTableProps) {
             <TableHead scope="col">Standard</TableHead>
             <TableHead scope="col">Requirement</TableHead>
             <TableHead scope="col">Status</TableHead>
-            <TableHead scope="col">Tasks</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -36,9 +34,6 @@ export default function StandardsTable({ items }: StandardsTableProps) {
               <TableCell className="align-top whitespace-normal">{item.requirement}</TableCell>
               <TableCell className="align-top">
                 <StatusBadge status={item.status} />
-              </TableCell>
-              <TableCell className="align-top whitespace-normal">
-                <TaskList tasks={item.tasks} recorded={item.recorded} />
               </TableCell>
             </TableRow>
           ))}

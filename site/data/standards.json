@@ -1,0 +1,270 @@
+[
+  {
+    "id": "performance.s1",
+    "requirement": "Small runtime (under 10 to 15 KB gzipped for the core); unused code removable at build time.",
+    "status": "partial"
+  },
+  {
+    "id": "performance.s2",
+    "requirement": "Fine-grained reactivity or a compiler so updating one value does not re-render the whole page.",
+    "status": "met"
+  },
+  {
+    "id": "performance.s3",
+    "requirement": "Good Core Web Vitals out of the box: LCP, INP and CLS without extra tuning.",
+    "status": "met",
+    "readmeStatus": "partial"
+  },
+  {
+    "id": "performance.s4",
+    "requirement": "Streaming SSR, partial or lazy hydration, option to ship zero JS on static parts.",
+    "status": "met"
+  },
+  {
+    "id": "performance.s5",
+    "requirement": "Automatic code splitting per route.",
+    "status": "met"
+  },
+  {
+    "id": "rendering.s1",
+    "requirement": "SSR, SSG, CSR and incremental or on-demand regeneration, chosen per route.",
+    "status": "met"
+  },
+  {
+    "id": "rendering.s2",
+    "requirement": "Runs on edge runtimes as well as Node, Bun and Deno.",
+    "status": "met"
+  },
+  {
+    "id": "rendering.s3",
+    "requirement": "Data loading: loaders or server functions with caching, revalidation and request deduping.",
+    "status": "met"
+  },
+  {
+    "id": "rendering.s4",
+    "requirement": "Forms and mutations work without JavaScript.",
+    "status": "met"
+  },
+  {
+    "id": "rendering.s5",
+    "requirement": "Built-in Suspense and error boundaries.",
+    "status": "met"
+  },
+  {
+    "id": "dx.s1",
+    "requirement": "TypeScript first with types inferred end to end: props, routes, loaders, server calls.",
+    "status": "met"
+  },
+  {
+    "id": "dx.s2",
+    "requirement": "Fast HMR that keeps component state.",
+    "status": "met"
+  },
+  {
+    "id": "dx.s3",
+    "requirement": "Vite-compatible tooling, no complex config to start.",
+    "status": "met"
+  },
+  {
+    "id": "dx.s4",
+    "requirement": "Clear error messages pointing at the exact source location.",
+    "status": "met"
+  },
+  {
+    "id": "dx.s5",
+    "requirement": "Devtools for components, state and performance.",
+    "status": "met"
+  },
+  {
+    "id": "dx.s6",
+    "requirement": "A small set of concepts learnable in a day.",
+    "status": "met"
+  },
+  {
+    "id": "architecture.s1",
+    "requirement": "Composable components with one-way data flow.",
+    "status": "met"
+  },
+  {
+    "id": "architecture.s2",
+    "requirement": "Built-in router: file-based or typed config, nested layouts, typed params.",
+    "status": "met"
+  },
+  {
+    "id": "architecture.s3",
+    "requirement": "State primitives covering local, shared and server state without forcing a third-party library.",
+    "status": "met"
+  },
+  {
+    "id": "architecture.s4",
+    "requirement": "Interop with Web Components and the native DOM, with an escape hatch to plain JS.",
+    "status": "met"
+  },
+  {
+    "id": "architecture.s5",
+    "requirement": "Works with standard web APIs (fetch, Request, Response, FormData, URL).",
+    "status": "met"
+  },
+  {
+    "id": "a11y_i18n.s1",
+    "requirement": "Semantic HTML by default, focus management on route changes, route announcements.",
+    "status": "met"
+  },
+  {
+    "id": "a11y_i18n.s2",
+    "requirement": "Lint rules or warnings for common accessibility mistakes.",
+    "status": "met"
+  },
+  {
+    "id": "a11y_i18n.s3",
+    "requirement": "Hooks for i18n and locale-aware routing.",
+    "status": "met"
+  },
+  {
+    "id": "screen_fit.s1",
+    "requirement": "Components size to the screen and the pointer: fluid type and space, container-driven layout, 44 px targets on touch, overlay and navigation forms chosen by screen class.",
+    "status": "met",
+    "readmeStatus": "partial"
+  },
+  {
+    "id": "screen_fit.s2",
+    "requirement": "One standard component vocabulary (DesignX) across generated apps, the shell and the demo, enforced by the checker.",
+    "status": "met",
+    "readmeStatus": "partial"
+  },
+  {
+    "id": "styling.s1",
+    "requirement": "No lock-in: scoped CSS, CSS Modules, Tailwind and CSS-in-JS all work.",
+    "status": "met"
+  },
+  {
+    "id": "styling.s2",
+    "requirement": "No style flashes during SSR; critical CSS extracted.",
+    "status": "met"
+  },
+  {
+    "id": "security.s1",
+    "requirement": "Escapes output by default; unsafe HTML needs explicit opt-in.",
+    "status": "met"
+  },
+  {
+    "id": "security.s2",
+    "requirement": "CSRF protection for server actions and Content Security Policy with nonces.",
+    "status": "met"
+  },
+  {
+    "id": "security.s3",
+    "requirement": "Clear server and client boundary so secrets cannot leak into the browser bundle.",
+    "status": "met"
+  },
+  {
+    "id": "security.s4",
+    "requirement": "Few dependencies and supply-chain hygiene: provenance, signed releases.",
+    "status": "met"
+  },
+  {
+    "id": "testing.s1",
+    "requirement": "Testable with Vitest, Playwright and Testing Library.",
+    "status": "met"
+  },
+  {
+    "id": "testing.s2",
+    "requirement": "Deterministic rendering; components testable in isolation.",
+    "status": "met"
+  },
+  {
+    "id": "testing.s3",
+    "requirement": "Strict mode, lint and format presets.",
+    "status": "met"
+  },
+  {
+    "id": "testing.s4",
+    "requirement": "Coverage thresholds and a one-to-one test-to-code ratio enforced in CI.",
+    "status": "partial"
+  },
+  {
+    "id": "ecosystem.s1",
+    "requirement": "Semantic versioning, documented deprecations, codemods for breaking changes.",
+    "status": "met"
+  },
+  {
+    "id": "ecosystem.s2",
+    "requirement": "Real docs: tutorial, API reference, recipes, migration guide.",
+    "status": "met"
+  },
+  {
+    "id": "ecosystem.s3",
+    "requirement": "A component library approach, first-party or easy to adopt.",
+    "status": "met"
+  },
+  {
+    "id": "ecosystem.s4",
+    "requirement": "Incremental adoption, one page or widget at a time inside an existing app.",
+    "status": "met"
+  },
+  {
+    "id": "ecosystem.s5",
+    "requirement": "Open governance and a sustainable funding model.",
+    "status": "met"
+  },
+  {
+    "id": "ecosystem.s6",
+    "requirement": "A full CI pipeline and the package published to npm with provenance.",
+    "status": "partial"
+  },
+  {
+    "id": "cross_platform.s1",
+    "requirement": "A path to mobile and desktop through Capacitor, Tauri or Electron.",
+    "status": "met"
+  },
+  {
+    "id": "cross_platform.s2",
+    "requirement": "A rendering layer that can be swapped for canvas, native or terminal targets.",
+    "status": "met"
+  },
+  {
+    "id": "modern.s1",
+    "requirement": "Built-in optimization for images, fonts and scripts.",
+    "status": "met"
+  },
+  {
+    "id": "modern.s2",
+    "requirement": "View transitions and the Navigation API.",
+    "status": "met"
+  },
+  {
+    "id": "modern.s3",
+    "requirement": "Logging and tracing hooks that work with OpenTelemetry.",
+    "status": "met"
+  },
+  {
+    "id": "modern.s4",
+    "requirement": "AI-friendly: predictable conventions and good type information.",
+    "status": "met"
+  },
+  {
+    "id": "rex_01_gaps.s1",
+    "requirement": "Paged route for lists that load more on scroll.",
+    "status": "met"
+  },
+  {
+    "id": "rex_01_gaps.s2",
+    "requirement": "Flow decisions written to the audit ledger.",
+    "status": "met"
+  },
+  {
+    "id": "rex_01_gaps.s3",
+    "requirement": "Checker parity between sidecar and rendered DOM without a browser.",
+    "status": "met"
+  },
+  {
+    "id": "rex_01_gaps.s4",
+    "requirement": "Drizzle adapter exported from the package.",
+    "status": "met"
+  },
+  {
+    "id": "rex_01_gaps.s5",
+    "requirement": "Demo page test folders hold real tests.",
+    "status": "met"
+  }
+]

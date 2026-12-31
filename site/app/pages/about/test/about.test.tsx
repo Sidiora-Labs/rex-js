@@ -76,6 +76,7 @@ describe("about page", () => {
     for (const file of [
       "LICENSE",
       "GOVERNANCE.md",
+      "site/data/standards.json",
       "CONTRIBUTING.md",
       "SECURITY.md",
       "MAINTAINERS.md",

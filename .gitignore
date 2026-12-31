@@ -9,6 +9,5 @@ test-results/
 playwright-report/
 e2e/report/
 coverage/
-*.kvx.lock
 .env
 .hyperfide-backups/

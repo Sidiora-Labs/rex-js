@@ -6,7 +6,7 @@ This file lists the people who maintain Rex and what each may do. Roles and how 
 
 | GitHub                                       | Affiliation  | Roles                                                               | Areas                                                    |
 | -------------------------------------------- | ------------ | ------------------------------------------------------------------- | -------------------------------------------------------- |
-| [@dev-paxeer](https://github.com/dev-paxeer) | Sidiora Labs | Lead maintainer, release manager, security contact, conduct contact | All of `packages/rex`, `examples/demo`, `spec/`, `docs/` |
+| [@dev-paxeer](https://github.com/dev-paxeer) | Sidiora Labs | Lead maintainer, release manager, security contact, conduct contact | All of `packages/rex`, `examples/demo`, `site/`, `docs/` |
 
 ## Contacts
 

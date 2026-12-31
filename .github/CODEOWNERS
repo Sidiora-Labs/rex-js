@@ -9,8 +9,7 @@
 /examples/demo/       @dev-paxeer
 /docs/                @dev-paxeer
 
-# The spec is the record: spec changes follow the spec change process in GOVERNANCE.md
-/spec/                @dev-paxeer
+/site/                @dev-paxeer
 
 # CI, the release workflow, this file and the templates
 /.github/             @dev-paxeer

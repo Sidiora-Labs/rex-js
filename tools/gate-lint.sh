@@ -20,7 +20,7 @@ gate demo-check pnpm -C examples/demo exec rex check --runtime
 gate site-check pnpm -C site exec rex check --runtime
 gate audit pnpm audit --prod
 gate licenses node tools/license-review.mjs
-gate spec-render cg spec render --check
+gate freshness node tools/freshness.mjs --check
 if [ -n "$failed" ]; then
   echo "gate-lint: failed:$failed" >&2
   exit 1

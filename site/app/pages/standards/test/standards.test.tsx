@@ -34,7 +34,7 @@ describe("standards page", () => {
     ]);
   });
 
-  it("renders one table row and one card per [standard.*] item with its status", async () => {
+  it("renders one table row and one card per standard with its status", async () => {
     const expected = readStandards();
     const view = await renderPage(siteApp(), "standards");
     await waitFor(() => expect(view.sidecar().state).toBe("ready"));
@@ -60,20 +60,9 @@ describe("standards page", () => {
         row.querySelector("[data-site-standard-status]")?.getAttribute("data-site-standard-status"),
         item.id,
       ).toBe(item.status);
-      expect(rowIds(row, "[data-site-task]", "data-site-task")).toEqual(
-        item.tasks.map((task) => task.id),
-      );
-      if (item.tasks.length === 0) {
-        expect(row.querySelector("[data-site-task-none]")?.textContent).toBe(
-          `No owning task, recorded as ${item.recorded}`,
-        );
-      }
-      for (const task of item.tasks) {
-        expect(row.querySelector(`[data-site-task="${task.id}"]`)?.textContent).toBe(
-          `${task.id} ${task.status}`,
-        );
-      }
+      expect(row.querySelectorAll("td")).toHaveLength(3);
       const card = scope.querySelector(`li[data-site-standard-card="${item.id}"]`) as HTMLElement;
+      expect(card.textContent).toContain(item.requirement);
       expect(
         card
           .querySelector("[data-site-standard-status]")
@@ -82,7 +71,7 @@ describe("standards page", () => {
     }
   });
 
-  it("states how many standards are met and links the spec it reads", async () => {
+  it("states how many standards are met and links their source", async () => {
     const expected = readStandards();
     const view = await renderRegion(siteApp(), "standards", "table");
     await waitFor(() => expect(view.sidecar().state).toBe("ready"));
@@ -99,9 +88,9 @@ describe("standards page", () => {
     expect(within(region).getByRole("heading", { level: 2 }).textContent).toBe(
       "The framework standards Rex 0.2 is held to",
     );
-    const source = within(region).getByRole("link", { name: "spec/rex-v02/spec.kvx" });
+    const source = within(region).getByRole("link", { name: "site/data/standards.json" });
     expect(source.getAttribute("href")).toBe(
-      "https://github.com/Sidiora-Labs/rex-js/blob/main/spec/rex-v02/spec.kvx",
+      "https://github.com/Sidiora-Labs/rex-js/blob/main/site/data/standards.json",
     );
   });
 

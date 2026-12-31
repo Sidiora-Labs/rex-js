@@ -21,8 +21,8 @@
       and screenshots), or the change touches nothing the demo renders and the description says so.
 - [ ] Docs updated: `docs/`, `README.md`, `CHANGELOG.md` and the generated `examples/demo/AGENTS.md`
       (`rex manifest`) reflect the change, and `pnpm docs:check` passes.
-- [ ] The relevant requirements and acceptance criteria are current. Generated files match the
-      source and `cg spec render --check` passes.
+- [ ] The relevant requirements and acceptance criteria are current. The standards table matches
+      the catalog and `node tools/freshness.mjs --check` passes.
 - [ ] Each commit has a short, descriptive title.
 
 ## Checks
